@@ -252,6 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     function getEnglishUSRoute(route) {
+        if (route && typeof route === 'object') return route.en || route.ru;
         if (typeof route !== 'string' || !route || isMissingOrderValue(route)) return route;
         if (/\b[A-Z]{2}\s*->/.test(route)) return route;
         const origin = route.split(/\s*->\s*/)[0].trim();
@@ -317,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
             name: nameMissing ? "[НЕ УКАЗАНО / MISSING]" : name,
             cargo,
             weight: weightMissing ? "[НЕ УКАЗАНО / MISSING]" : `${weight} kg`,
-            route: routeMissing ? "[НЕ УКАЗАНО / MISSING]" : route.en,
+            route: routeMissing ? "[НЕ УКАЗАНО / MISSING]" : route,
             permitCode,
             sealNumber
         };
@@ -349,7 +350,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 name,
                 cargo: joke.cargo,
                 weight: `${weight} kg`,
-                route: route.en,
+                route,
                 permitCode: `D-${orderNumber}-17`,
                 sealNumber: `PL-${orderNumber}-04`
             },
@@ -3433,7 +3434,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = mail.cargoData || {};
         const nameVal = typeof data.name === 'object' ? data.name[currentLang] : data.name;
         const cargoVal = typeof data.cargo === 'object' ? data.cargo[currentLang] : data.cargo;
-        const routeVal = currentLang === 'en' ? getEnglishUSRoute(data.route) : data.route;
+        const routeVal = data.route && typeof data.route === 'object'
+            ? data.route[currentLang]
+            : currentLang === 'en' ? getEnglishUSRoute(data.route) : data.route;
 
         const formatField = (val) => {
             if (!val || String(val).includes('MISSING') || String(val).includes('НЕ УКАЗАНО') || val === '---') {
