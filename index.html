@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles/desktop.css">
+    <link rel="stylesheet" href="styles/crt_effects.css">
+    <script src="src/desktop/clock.js"></script>
+    <script src="src/desktop/main.js"></script>
+    <title>Employee</title>
+</head>
+<body>
+    <div class="screen-container">
+        <!-- Оверлей ЭЛТ-монитора -->
+        <div class="crt_overlay active"></div>
+
+        <div class="desktop">
+
+            <!-- Иконки Главного Меню -->
+            <div class="desktop-icons">
+                <!-- Стартовые иконки (только до смены) -->
+                <div id="icon-play" class="icon start-app">
+                    <div class="icon-img play-icon"></div>
+                    <div class="icon-label" id="label-icon-play">Начать смену</div>
+                </div>
+
+                <!-- Рабочие иконки (появляются во время смены) -->
+                <div id="icon-mail" class="icon work-app">
+                    <div class="icon-img mail-icon"></div>
+                    <div class="icon-label" id="label-icon-mail">Почта (Mail96)</div>
+                    <div id="mail-badge" class="badge" style="display:none;">!</div>
+                </div>
+
+                <div id="icon-cargo" class="icon work-app">
+                    <div class="icon-img cargo-icon"></div>
+                    <div class="icon-label" id="label-icon-cargo">CargoData 96</div>
+                </div>
+
+                <div id="icon-terminal" class="icon work-app">
+                    <div class="icon-img terminal-icon"></div>
+                    <div class="icon-label" id="label-icon-terminal">Терминал</div>
+                </div>
+
+                <div id="icon-browser" class="icon work-app">
+                    <div class="icon-img browser-icon"></div>
+                    <div class="icon-label" id="label-icon-browser">Браузер</div>
+                </div>
+
+                <!-- Настройки (всегда доступны на рабочем столе) -->
+                <div id="icon-settings" class="icon">
+                    <div class="icon-img settings-icon"></div>
+                    <div class="icon-label" id="label-icon-settings">Настройки</div>
+                </div>
+            </div>
+
+            <!-- Окно 1: Настройки -->
+            <div class="window" id="window-settings">
+                <div class="window-header">
+                    <span class="window-title" id="win-title">Настройки системы Doors 96</span>
+                    <button class="window-close" id="close-settings">X</button>
+                </div>
+                
+                <div class="window-body">
+                    <fieldset class="settings-group">
+                        <legend id="legend-video">Видео и дисплей (CRT)</legend>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="toggle-crt" checked>
+                                <span id="label-scanlines">Полосы сканирования (Scanlines)</span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label for="scanline-speed" id="label-speed">Скорость полос:</label>
+                            <input type="range" id="scanline-speed" min="5" max="50" value="25">
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="toggle-curved" checked>
+                                <span id="label-curved">Эффект выгнутого стекла (Curvature)</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="settings-group">
+                        <legend id="legend-audio">Звук и аудио</legend>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="toggle-music" checked>
+                                <span id="label-music">Фоновая музыка</span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="toggle-sfx" checked>
+                                <span id="label-sfx">Звуковые эффекты</span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label for="audio-volume" id="label-audio-volume">Громкость:</label>
+                            <input type="range" id="audio-volume" min="0" max="100" value="35">
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="settings-group">
+                        <legend id="legend-personalization">Персонализация</legend>
+                        <div class="setting-item">
+                            <label for="desktop-color" id="label-desktop-color">Фон рабочего стола:</label>
+                            <select id="desktop-color">
+                                <option value="#008080" selected id="desktop-color-teal">Бирюзовый</option>
+                                <option value="#000080" id="desktop-color-navy">Тёмно-синий</option>
+                                <option value="#404040" id="desktop-color-gray">Серый</option>
+                                <option value="#800080" id="desktop-color-purple">Пурпурный</option>
+                            </select>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="settings-group">
+                        <legend id="legend-lang">Язык системы / Language</legend>
+                        <div class="setting-item">
+                            <label for="select-lang" id="label-lang">Выберите язык:</label>
+                            <select id="select-lang">
+                                <option value="ru" selected>Русский</option>
+                                <option value="en">English</option>
+                            </select>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="settings-group">
+                        <legend id="legend-system">Система</legend>
+                        <button id="btn-reset-progress" style="width: 100%; padding: 6px; font-family: 'VT323', monospace; font-size: 16px; cursor: pointer; background: #c0c0c0; border: 2px outset #fff;">
+                            Сбросить весь прогресс
+                        </button>
+                    </fieldset>
+                </div>
+            </div>
+
+            <!-- Окно 2: Почта Mail96 -->
+            <div class="window" id="window-mail" style="width: 580px; height: 410px;">
+                <div class="window-header">
+                    <span class="window-title" id="mail-win-title">Mail96 - Входящие сообщения</span>
+                    <button class="window-close" id="close-mail">X</button>
+                </div>
+                
+                <div class="window-body mail-layout" style="display: flex; gap: 10px; height: calc(100% - 30px); padding: 6px;">
+                    <div class="mail-list" id="mail-list" style="width: 210px; border: 2px inset #fff; background: #fff; overflow-y: auto;"></div>
+
+                    <div class="mail-view" style="flex: 1; border: 2px inset #fff; background: #fff; padding: 10px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div id="mail-content" style="overflow-y: auto; font-family: monospace; font-size: 13px; color: #000; flex: 1;">
+                            <i style="color: #666;" id="mail-placeholder">Выберите письмо из списка слева...</i>
+                        </div>
+
+                        <!-- Фиксированный блок ответа оператора -->
+                        <div class="mail-actions" id="mail-actions" style="display: none; border-top: 2px solid #808080; padding-top: 8px; margin-top: 6px;">
+                            <div style="font-weight: bold; margin-bottom: 4px; font-size: 13px;" id="action-title">Решение оператора:</div>
+                            
+                            <div id="action-controls" class="decision-controls">
+                                <div class="decision-buttons">
+                                    <button id="btn-approve-order" class="decision-button">Оформить заказ</button>
+                                    <button id="btn-reject-order" class="decision-button">Отклонить</button>
+                                </div>
+                                <div id="reject-reason-menu" class="reject-reason-menu" hidden>
+                                    <label for="select-missing-field" id="reject-reason-label">Укажите причину отказа:</label>
+                                    <select id="select-missing-field">
+                                        <option value="" disabled selected>Выберите поле...</option>
+                                        <option value="weight">Вес</option>
+                                        <option value="route">Маршрут</option>
+                                        <option value="name">Имя заказчика</option>
+                                        <option value="cargo">Тип груза</option>
+                                        <option value="permit" data-day-four-only hidden>Код допуска</option>
+                                        <option value="seal" data-day-four-only hidden>Номер пломбы</option>
+                                    </select>
+                                    <div class="reject-reason-actions">
+                                        <button id="confirm-reject-order" class="decision-button">Подтвердить отказ</button>
+                                        <button id="cancel-reject-order" class="decision-button">Назад</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Блок отправленного ответа (показывается после решения) -->
+                            <div id="action-result" style="display: none; background: #e0e0e0; border: 1px solid #808080; padding: 6px; font-family: monospace; font-size: 12px; margin-top: 4px; color: #000;">
+                                <b id="action-result-label">Ответ оператора отправлен:</b> <span id="action-result-text"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Окно 3: Рабочая программа CargoData 96 -->
+            <div class="window" id="window-cargo" style="width: 500px; height: 350px;">
+                <div class="window-header">
+                    <span class="window-title" id="cargo-win-title">CargoData 96 - Терминал грузоперевозок</span>
+                    <button class="window-close" id="close-cargo">X</button>
+                </div>
+                <div class="window-body" style="padding: 10px; font-family: monospace; font-size: 13px;">
+                    <div style="border-bottom: 2px solid #808080; padding-bottom: 6px; margin-bottom: 10px; display: flex; justify-content: space-between;">
+                        <span><span id="cargo-db-label">БАЗА ДАННЫХ:</span> <b>ONLINE</b></span>
+                        <span><span id="cargo-errors-label">ОШИБКИ:</span> <b id="cargo-errors-count" style="color: red;">0 / 3</b></span>
+                    </div>
+                    
+                    <div id="cargo-details" style="border: 2px inset #fff; background: #fff; padding: 10px; min-height: 180px;">
+                        <h4 id="cargo-active-title" style="margin: 0 0 8px 0; color: #000080;">Текущий активный заказ</h4>
+                        <div id="cargo-card-content">
+                            <i id="cargo-select-prompt">Выберите заявку в Mail96 для просмотра накладной...</i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Окно 4: Консольный Терминал MS-DOS -->
+            <div class="window" id="window-terminal" style="width: 520px; height: 320px; background: #000;">
+                <div class="window-header" style="background: #008080;">
+                    <span class="window-title" style="color: #fff;" id="term-win-title">MS-DOS Terminal v1.0</span>
+                    <button class="window-close" id="close-terminal">X</button>
+                </div>
+                <div class="window-body" style="padding: 8px; color: #0f0; font-family: monospace; font-size: 13px; height: calc(100% - 35px); display: flex; flex-direction: column;">
+                    <div id="term-output" style="flex: 1; overflow-y: auto; white-space: pre-wrap; margin-bottom: 6px;"><span id="term-welcome">Doors OS Terminal [Version 1.09.1997]
+(C) Copyright 1997 Doors Corp. Type 'help' for commands.</span>
+</div>
+                    <div style="display: flex; align-items: center;">
+                        <span>C:\SYSTEM> </span>
+                        <input type="text" id="term-input" style="flex: 1; background: transparent; border: none; color: #0f0; font-family: monospace; font-size: 13px; outline: none;" autofocus>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Окно 5: Браузер -->
+            <div class="window" id="window-browser" style="width: 580px; height: 380px;">
+                <div class="window-header">
+                    <span class="window-title" id="browser-win-title">Doors Web Explorer 1.0</span>
+                    <button class="window-close" id="close-browser">X</button>
+                </div>
+                <div class="window-body" style="padding: 6px; display: flex; flex-direction: column; height: calc(100% - 30px);">
+                    <div style="display: flex; gap: 4px; margin-bottom: 6px;">
+                        <input type="text" id="browser-url" value="http://www.doors-logistics.net" style="flex: 1; font-family: monospace; padding: 2px;">
+                        <button id="browser-go-btn" style="padding: 0 8px; font-family: 'VT323', monospace; cursor: pointer;">Перейти</button>
+                    </div>
+                    <div id="browser-viewport" style="border: 2px inset #fff; background: #fff; flex: 1; padding: 10px; font-family: sans-serif; font-size: 13px; overflow: auto;">
+                        <h3 id="browser-intranet-title">Внутренняя сеть Doors Logistics</h3>
+                        <p id="browser-intranet-text">Добро пожаловать в рабочую сеть. Обрабатывайте накладные вовремя и следите за обновлениями в Mail96.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Скрытое Чит-меню (открывается паролем 666) -->
+            <div id="window-cheat" class="window" style="width: 340px; top: 60px; left: 350px; z-index: 99999;">
+                <div class="window-header" style="background: linear-gradient(90deg, #800000, #d01010);">
+                    <span id="cheat-title">DEBUG / CHEAT MENU [666]</span>
+                    <button class="window-close" id="close-cheat">X</button>
+                </div>
+                <div class="window-body" style="font-size: 16px; display: flex; flex-direction: column; gap: 10px;">
+                    <div>
+                        <b id="cheat-current-day-label">Текущий день:</b> <span id="cheat-cur-day">1</span><br>
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px;">
+                            <button data-cheat-day="1" onclick="setCheatDay(1)">День 1</button>
+                            <button data-cheat-day="2" onclick="setCheatDay(2)">День 2</button>
+                            <button data-cheat-day="3" onclick="setCheatDay(3)">День 3</button>
+                            <button data-cheat-day="4" onclick="setCheatDay(4)">День 4</button>
+                            <button data-cheat-day="5" onclick="setCheatDay(5)">День 5</button>
+                            <button data-cheat-day="6" onclick="setCheatDay(6)">День 6</button>
+                            <button data-cheat-day="7" onclick="setCheatDay(7)">День 7</button>
+                            <button data-cheat-day="14" onclick="setCheatDay(14)">День 14</button>
+                            <button data-cheat-day="15" onclick="setCheatDay(15)">День 15</button>
+                            <button data-cheat-day="16" onclick="setCheatDay(16)">День 16</button>
+                            <button data-cheat-day="17" onclick="setCheatDay(17)">День 17</button>
+                            <button data-cheat-day="18" onclick="setCheatDay(18)">День 18</button>
+                            <button data-cheat-day="19" onclick="setCheatDay(19)">День 19</button>
+                            <button data-cheat-day="20" onclick="setCheatDay(20)">День 20</button>
+                        </div>
+                    </div>
+                    <hr>
+                    <div>
+                        <b id="cheat-code-label">Код #308 введён в терминал:</b> <span id="cheat-code-status">НЕТ</span><br>
+                        <button id="cheat-toggle-code" style="margin-top: 4px;" onclick="toggleCheatCode308()">Переключить (Да / Нет)</button>
+                    </div>
+                    <hr>
+                    <div>
+                        <b id="cheat-actions-label">Быстрые действия:</b><br>
+                        <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px;">
+                            <button id="cheat-finish-shift" onclick="cheatInstantFinishShift()">Завершить заказы смены (к финалу дня)</button>
+                            <button id="cheat-reset-progress" onclick="window.resetGameProgress()" style="color: #800000;">Сбросить сохранение</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Экран заставки и авторизации -->
+            <div class="boot-screen" id="boot-screen">
+                <div class="boot-text" id="boot-text">
+                    <p id="boot-date">11 апреля 1997 года</p>
+                    <p id="boot-sub">Первый рабочий день</p>
+                </div>
+            </div>
+
+            <div class="lock-screen" id="lock-screen">
+                <div class="lock-box">
+                    <div class="lock-avatar"></div>
+                    <div class="lock-time" id="lock-time">00:00</div>
+                    <div class="lock-user" id="lock-user">Артём</div>
+                    
+                    <div class="lock-form">
+                        <input type="password" id="lock-pass" placeholder="Пароль / Password">
+                        <button id="lock-btn">Войти</button>
+                    </div>
+                    <div class="lock-error" id="lock-error"></div>
+                </div>
+
+                <div class="supervisor-msg" id="supervisor-msg">
+                    <div class="supervisor-header">
+                        <span id="sup-title">Сообщение от Супервайзера</span>
+                        <button id="close-sup-msg">X</button>
+                    </div>
+                    <div class="supervisor-body" id="sup-text">
+                        Привет, Артём! Поздравляю с первым рабочим днём. Твой пароль от системы: <b>1997</b>. Введи его для входа.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Панель задач -->
+            <div class="taskbar">
+                <div class="start-container">
+                    <button class="start-button" id="start-btn">
+                        <div class="start-logo"></div>
+                        <span>Пуск</span>
+                    </button>
+                    
+                    <div class="start-menu" id="start-menu">
+                        <div class="start-menu-sidebar">
+                            <span id="start-sidebar">Doors <b>96</b></span>
+                        </div>
+                        <div class="start-menu-items">
+                            <div class="start-item" id="start-play">
+                                <span class="start-icon play-icon"></span>
+                                <span>Начать смену</span>
+                            </div>
+
+                            <div class="start-item work-app" id="start-mail" style="display: none;">
+                                <span class="start-icon mail-icon"></span>
+                                <span>Почта (Mail96)</span>
+                            </div>
+                            <div class="start-item work-app" id="start-cargo" style="display: none;">
+                                <span class="start-icon cargo-icon"></span>
+                                <span>CargoData 96</span>
+                            </div>
+                            <div class="start-item work-app" id="start-terminal" style="display: none;">
+                                <span class="start-icon terminal-icon"></span>
+                                <span>Терминал</span>
+                            </div>
+                            <div class="start-item work-app" id="start-browser" style="display: none;">
+                                <span class="start-icon browser-icon"></span>
+                                <span>Браузер</span>
+                            </div>
+
+                            <div id="start-settings" class="start-item">
+                                <div class="start-icon settings-icon"></div>
+                                <span>Настройки</span>
+                            </div>
+                            
+                            <div class="start-divider"></div>
+
+                            <div class="start-item" id="start-exit">
+                                <span class="start-icon exit-icon"></span>
+                                <span>Завершение работы...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="taskbar-divider"></div>
+                <div class="open-tasks"></div>
+                <div class="system-tray">
+                    <span class="clock" id="clock">00:00</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>

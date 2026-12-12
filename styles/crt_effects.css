@@ -1,0 +1,71 @@
+/* По умолчанию скрываем оверлей (для будущих настроек) */
+.crt_overlay {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    
+    /* Тень по углам и выпуклость (рыбий глаз) */
+    background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0) 60%,
+        rgba(0, 0, 0, 0.4) 85%,
+        rgba(0, 0, 0, 0.85) 100%
+    );
+    box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.7);
+}
+
+/* Бегущие горизонтальные полосы сканирования */
+/* Измени 8s на 20s или 30s для максимально плавного и медленного движения */
+.crt_overlay::before {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.35) 50%
+    );
+    background-size: 100% 6px;
+    z-index: 10000;
+    pointer-events: none;
+    
+    /* Увеличили время с 8s до 25s */
+    animation: scanlines 25s linear infinite;
+}
+
+/* Анимация движения полос сверху вниз */
+@keyframes scanlines {
+    0% {
+        background-position: 0 0;
+    }
+    100% {
+        background-position: 0 100%;
+    }
+}
+
+/* Когда класс active добавлен к crt_overlay — показываем эффекты */
+.crt_overlay.active {
+    display: block;
+}
+
+/* Эффект аномального сбоя экрана (Glitch) */
+.glitch-flash {
+    animation: glitchAnim 0.3s ease-in-out;
+}
+
+@keyframes glitchAnim {
+    0% { filter: invert(0) hue-rotate(0deg); transform: translate(0); }
+    20% { filter: invert(0.8) hue-rotate(90deg); transform: translate(-4px, 2px); }
+    40% { filter: invert(0.3) hue-rotate(180deg); transform: translate(3px, -3px); }
+    60% { filter: invert(1) hue-rotate(270deg); transform: translate(-2px, 4px); }
+    80% { filter: invert(0.2) hue-rotate(45deg); transform: translate(2px, -1px); }
+    100% { filter: invert(0) hue-rotate(0deg); transform: translate(0); }
+}

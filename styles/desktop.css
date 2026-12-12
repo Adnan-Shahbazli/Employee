@@ -1,0 +1,1068 @@
+    /* Подключаем ретро-пиксельный шрифт */
+    @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        width: 100vw;
+        height: 100vh;
+        background-color: #000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        font-family: 'VT323', monospace;
+    }
+
+    .screen-container {
+        position: relative;
+        width: 90vw;
+        max-width: 1200px;
+        max-height: 90vh;
+        aspect-ratio: 4 / 3;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+    }
+
+    .desktop {
+        width: 100%;
+        height: 100%;
+        background-color: #008080; /* Классический бирюзовый */
+        overflow: hidden;
+        position: relative;
+    }
+
+    /* Сетка иконок */
+    .desktop-icons {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+        z-index: 10;
+    }
+
+    .icon {
+        width: 85px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+        padding: 6px;
+        user-select: none;
+    }
+
+    /* Рабочие приложения по умолчанию скрыты (управляются из main.js) */
+    .icon.work-app {
+        display: none ;
+    }
+
+    .icon.start-app {
+        display: flex;
+    }
+
+    /* Единый базовый размер для ВСЕХ иконок */
+    .icon-img {
+        width: 40px !important;
+        height: 40px !important;
+        margin-bottom: 6px;
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+    }
+
+    /* Стилизация иконки "Начать смену" (дискета) */
+    .play-icon {
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="%23333" d="M4 4h20l4 4v20H4z"/><path fill="%23fff" d="M8 4h14v10H8z"/><path fill="%23000080" d="M16 6h4v6h-4z"/><path fill="%23ccc" d="M8 18h16v10H8z"/><path fill="%23333" d="M10 20h6v6h-6z"/></svg>');
+    }
+
+    /* Жесткое переопределение картинки для блока с id="icon-settings" */
+    #icon-settings .icon-img,
+    .settings-icon {
+        width: 32px !important;
+        height: 32px !important;
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="%23c0c0c0" stroke="%23000" stroke-width="1.5" d="M2 4h28v18H2z"/><path fill="%23ffffff" stroke="%23000" stroke-width="1" d="M5 7h22v12H5z"/><path fill="%23808080" stroke="%23000" stroke-width="1" d="M11 22h10v4h-10z"/><path fill="%23c0c0c0" stroke="%23000" stroke-width="1.5" d="M7 26h18v3H7z"/></svg>') !important;
+        background-size: contain !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+    }
+
+    /* Почта (Mail96) — жёлтый конверт */
+    .mail-icon {
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="2" y="6" width="28" height="20" fill="%23ffff80" stroke="%23000" stroke-width="2"/><path d="M2 6 l14 11 l14 -11" fill="none" stroke="%23000" stroke-width="2"/></svg>');
+    }
+
+    /* CargoData 96 — грузовой контейнер / коробка */
+    .cargo-icon {
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M4 10 L16 4 L28 10 L28 24 L16 30 L4 24 Z" fill="%23b87333" stroke="%23000" stroke-width="2"/><path d="M16 4 L16 30 M4 10 L16 16 L28 10" fill="none" stroke="%23000" stroke-width="2"/></svg>');
+    }
+
+    /* Терминал — чёрный экран MS-DOS с зеленым промптом */
+    .terminal-icon {
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="2" y="4" width="28" height="24" fill="%23000" stroke="%23c0c0c0" stroke-width="2"/><path d="M6 12 L12 16 L6 20 M14 20 L22 20" fill="none" stroke="%2300ff00" stroke-width="2"/></svg>');
+    }
+
+    /* Браузер — земной шар / сетка */
+    .browser-icon {
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="%234169e1" stroke="%23000" stroke-width="2"/><ellipse cx="16" cy="16" rx="6" ry="13" fill="none" stroke="%23fff" stroke-width="1.5"/><line x1="3" y1="16" x2="29" y2="16" stroke="%23fff" stroke-width="1.5"/></svg>');
+    }
+
+    .icon-label {
+        color: #ffffff;
+        font-size: 16px;
+        text-align: center;
+        text-shadow: 1px 1px 0px #000;
+        line-height: 1;
+        padding: 2px 4px;
+    }
+
+    .icon:active .icon-label,
+    .icon.selected .icon-label {
+        background-color: #000080;
+    }
+
+    /* Окна 90-х */
+    .window {
+        display: none;
+        position: absolute;
+        top: 80px;
+        left: 120px;
+        width: 360px;
+        background-color: #c0c0c0;
+        border-top: 2px solid #fff;
+        border-left: 2px solid #fff;
+        border-right: 2px solid #000;
+        border-bottom: 2px solid #000;
+        box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.6);
+        z-index: 100;
+    }
+
+    .window.active {
+        display: block;
+    }
+
+    .window.minimized {
+        display: none !important;
+    }
+
+    .window.maximized {
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: calc(100% - 38px) !important;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .window.maximized .window-body {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    .window.focused {
+        box-shadow: 5px 5px 14px rgba(0, 0, 0, 0.8);
+    }
+
+    .window-header {
+        background: linear-gradient(90deg, #000080, #1084d0);
+        color: #fff;
+        padding: 3px 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 16px;
+        font-weight: bold;
+        user-select: none;
+    }
+
+    .window-title {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .window-controls {
+        display: flex;
+        gap: 2px;
+        margin-left: 6px;
+    }
+
+    .window-control {
+        min-width: 18px;
+        height: 16px;
+        padding: 0 2px;
+        background-color: #c0c0c0;
+        border-top: 1px solid #fff;
+        border-left: 1px solid #fff;
+        border-right: 1px solid #000;
+        border-bottom: 1px solid #000;
+        font-size: 11px;
+        font-weight: bold;
+        font-family: monospace;
+        cursor: pointer;
+        line-height: 14px;
+        text-align: center;
+    }
+
+    .window-control:active {
+        border-top: 1px solid #000;
+        border-left: 1px solid #000;
+        border-right: 1px solid #fff;
+        border-bottom: 1px solid #fff;
+    }
+
+    .window-close {
+        width: 18px;
+        height: 16px;
+        background-color: #c0c0c0;
+        border-top: 1px solid #fff;
+        border-left: 1px solid #fff;
+        border-right: 1px solid #000;
+        border-bottom: 1px solid #000;
+        font-size: 12px;
+        font-weight: bold;
+        font-family: monospace;
+        cursor: pointer;
+        line-height: 14px;
+        text-align: center;
+    }
+
+    .window-close:active {
+        border-top: 1px solid #000;
+        border-left: 1px solid #000;
+        border-right: 1px solid #fff;
+        border-bottom: 1px solid #fff;
+    }
+
+    .window-body {
+        padding: 16px;
+        font-size: 18px;
+    }
+
+    .setting-item label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+    }
+
+    /* Панель задач */
+    .taskbar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 38px;
+        background-color: #c0c0c0;
+        border-top: 2px solid #fff;
+        display: flex;
+        align-items: center;
+        padding: 2px 4px;
+        user-select: none;
+        z-index: 9999;
+    }
+
+    .start-container {
+        position: relative;
+    }
+
+    .start-button {
+        height: 30px;
+        padding: 0 10px;
+        background-color: #c0c0c0;
+        border-top: 2px solid #fff;
+        border-left: 2px solid #fff;
+        border-right: 2px solid #000;
+        border-bottom: 2px solid #000;
+        font-weight: bold;
+        font-family: 'VT323', monospace;
+        font-size: 18px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .start-button:active {
+        border-top: 2px solid #000;
+        border-left: 2px solid #000;
+        border-right: 2px solid #fff;
+        border-bottom: 2px solid #fff;
+    }
+
+    /* Иконка двери на кнопке Пуск для Doors 96 */
+    .start-logo {
+        width: 16px;
+        height: 16px;
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="%235a3d28" d="M2 1h12v14H2z"/><path fill="%238b5a2b" d="M3 2h10v12H3z"/><path fill="%235a3d28" d="M4 3h3v5H4zM9 3h3v5H9zM4 9h3v4H4zM9 9h3v4H9z"/><path fill="%23ffd700" d="M11 8h1v2h-1z"/></svg>');
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+    }
+
+    /* Меню Пуск (Windows 95 style) */
+    .start-menu {
+        display: none;
+        position: absolute;
+        bottom: 36px;
+        left: 0;
+        width: 220px;
+        background-color: #c0c0c0;
+        border-top: 2px solid #fff;
+        border-left: 2px solid #fff;
+        border-right: 2px solid #000;
+        border-bottom: 2px solid #000;
+        box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.6);
+        z-index: 10000;
+    }
+
+    .start-menu.open {
+        display: flex;
+    }
+
+    /* Вертикальная темно-синяя плашка сбоку с надписью Doors 96 */
+    .start-menu-sidebar {
+        width: 32px;
+        background: linear-gradient(0deg, #000080, #1084d0);
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        color: #fff;
+        font-weight: bold;
+        padding: 12px 4px;
+        font-size: 20px;
+        letter-spacing: 2px;
+        display: flex;
+        align-items: center;
+    }
+
+    /* Пункты меню */
+    .start-menu-items {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 3px;
+    }
+
+    .start-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 8px;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    .start-item:hover {
+        background-color: #000080;
+        color: #ffffff !important;
+    }
+
+    /* Белый цвет для всех внутренних span при наведении */
+    .start-item:hover span {
+        color: #ffffff !important;
+    }
+
+    body.crt-curved-mode .start-item:hover {
+        background-color: transparent;
+        color: #000000 !important;
+    }
+
+    body.crt-curved-mode .start-item:hover span {
+        color: inherit !important;
+    }
+
+    body.crt-curved-mode .start-item.crt-hover {
+        background-color: #000080;
+        color: #ffffff !important;
+    }
+
+    body.crt-curved-mode .start-item.crt-hover span {
+        color: #ffffff !important;
+    }
+
+    /* 1. Выравнивание стилей текста и подсветки в Меню Пуск */
+    .start-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 8px;
+        font-size: 18px;
+        color: #000000; /* Единый цвет текста по умолчанию */
+        cursor: pointer;
+    }
+
+    /* 2. Единый размер ВСЕХ иконок в Меню Пуск */
+    .start-icon {
+        width: 20px !important;
+        height: 20px !important;
+        min-width: 20px;
+        min-height: 20px;
+        background-size: contain !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        flex-shrink: 0;
+    }
+
+    .start-icon.play-icon {
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="%23333" d="M4 4h20l4 4v20H4z"/><path fill="%23fff" d="M8 4h14v10H8z"/><path fill="%23000080" d="M16 6h4v6h-4z"/><path fill="%23ccc" d="M8 18h16v10H8z"/><path fill="%23333" d="M10 20h6v6h-6z"/></svg>');
+    }
+
+    /* 3. Исправление иконки Настроек в Меню Пуск (Классический серый монитор с белым экраном) */
+    .start-icon.settings-icon {
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="%23808080" d="M2 6h28v18H2z"/><path fill="%23000" d="M4 8h24v14H4z"/><path fill="%23ffffff" d="M6 10h20v10H6z"/><path fill="%23808080" d="M12 24h8v4h-8zM8 28h16v2H8z"/></svg>') !important;
+    }
+
+    .start-icon.exit-icon {
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="%23000" d="M2 2h12v12H2z"/><path fill="%23ff0000" d="M4 4h8v8H4z"/></svg>');
+    }
+
+    /* Разделитель между пунктами */
+    .start-divider {
+        height: 2px;
+        border-top: 1px solid #808080;
+        border-bottom: 1px solid #fff;
+        margin: 4px 2px;
+    }
+
+    .taskbar-divider {
+        width: 2px;
+        height: 24px;
+        border-left: 1px solid #808080;
+        border-right: 1px solid #fff;
+        margin: 0 6px;
+    }
+
+    .open-tasks {
+        flex: 1;
+        min-width: 0;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        overflow-x: auto;
+        padding: 0 2px;
+    }
+
+    .task-button {
+        flex: 0 1 150px;
+        min-width: 72px;
+        max-width: 150px;
+        height: 28px;
+        overflow: hidden;
+        padding: 2px 6px;
+        background: #c0c0c0;
+        border-top: 2px solid #fff;
+        border-left: 2px solid #fff;
+        border-right: 2px solid #000;
+        border-bottom: 2px solid #000;
+        font-family: 'VT323', monospace;
+        font-size: 16px;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .task-button.active {
+        border-top: 2px solid #000;
+        border-left: 2px solid #000;
+        border-right: 2px solid #fff;
+        border-bottom: 2px solid #fff;
+        background: #b0b0b0;
+    }
+
+    .system-tray {
+        height: 28px;
+        padding: 0 10px;
+        border-top: 1px solid #808080;
+        border-left: 1px solid #808080;
+        border-right: 1px solid #fff;
+        border-bottom: 1px solid #fff;
+        display: flex;
+        align-items: center;
+        font-size: 16px;
+        background-color: #c0c0c0;
+    }
+
+    /* Группы настроек в окнах */
+    .settings-group {
+        border: 2px solid #fff;
+        border-right-color: #808080;
+        border-bottom-color: #808080;
+        padding: 10px;
+        margin-bottom: 12px;
+    }
+
+    .settings-group legend {
+        padding: 0 4px;
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+    .setting-item {
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .setting-item:last-child {
+        margin-bottom: 0;
+    }
+
+    /* Ретро-селект и ползунок */
+    .setting-item select, 
+    .setting-item input[type="range"] {
+        background-color: #fff;
+        border-top: 2px solid #000;
+        border-left: 2px solid #000;
+        border-right: 2px solid #fff;
+        border-bottom: 2px solid #fff;
+        font-family: 'VT323', monospace;
+        font-size: 16px;
+        padding: 2px;
+    }
+
+    /* Экран темнения и даты */
+    .boot-screen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #000;
+        z-index: 999999 !important;
+        display: none !important;
+        justify-content: center;
+        align-items: center;
+        color: #fff;
+        text-align: center;
+    }
+
+    .boot-screen.active {
+        display: flex !important;
+    }
+
+    .boot-text {
+        font-size: 26px;
+        line-height: 1.6;
+        letter-spacing: 2px;
+        animation: fadeIn 2s ease-in-out;
+    }
+
+    /* Экран блокировки */
+    .lock-screen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #008080;
+        z-index: 999990 !important;
+        display: none !important;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .lock-screen.active {
+        display: flex !important;
+    }
+
+    .lock-box {
+        width: 320px;
+        background-color: #c0c0c0;
+        border-top: 2px solid #fff;
+        border-left: 2px solid #fff;
+        border-right: 2px solid #000;
+        border-bottom: 2px solid #000;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 4px 4px 10px rgba(0,0,0,0.5);
+    }
+
+    .lock-avatar {
+        width: 50px;
+        height: 50px;
+        background-color: #808080;
+        border: 2px solid #000;
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="10" r="6" fill="%23fff"/><path fill="%23fff" d="M6 28c0-6 4-10 10-10s10 4 10 10z"/></svg>');
+        background-size: cover;
+    }
+
+    .lock-time {
+        font-size: 28px;
+        font-weight: bold;
+    }
+
+    .lock-user {
+        font-size: 22px;
+        font-weight: bold;
+        color: #000080;
+    }
+
+    .lock-form {
+        display: flex;
+        gap: 6px;
+        width: 100%;
+    }
+
+    .lock-form input {
+        flex: 1;
+        font-family: 'VT323', monospace;
+        font-size: 18px;
+        padding: 4px;
+        border-top: 2px solid #000;
+        border-left: 2px solid #000;
+        border-right: 2px solid #fff;
+        border-bottom: 2px solid #fff;
+    }
+
+    .lock-form button {
+        padding: 0 12px;
+        font-family: 'VT323', monospace;
+        font-size: 18px;
+        font-weight: bold;
+        background-color: #c0c0c0;
+        border-top: 2px solid #fff;
+        border-left: 2px solid #fff;
+        border-right: 2px solid #000;
+        border-bottom: 2px solid #000;
+        cursor: pointer;
+    }
+
+    .lock-form button:active {
+        border-top: 2px solid #000;
+        border-left: 2px solid #000;
+        border-right: 2px solid #fff;
+        border-bottom: 2px solid #fff;
+    }
+
+    .lock-error {
+        color: red;
+        font-size: 16px;
+        height: 18px;
+    }
+
+    /* Уведомление супервайзера */
+    .supervisor-msg {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        width: 280px;
+        background-color: #ffffe1;
+        border: 2px solid #000;
+        box-shadow: 4px 4px 10px rgba(0,0,0,0.5);
+        display: none;
+        flex-direction: column;
+        z-index: 1600;
+        animation: popUp 0.4s ease-out;
+    }
+
+    .supervisor-msg.active {
+        display: flex;
+    }
+
+    .supervisor-header {
+        background-color: #000080;
+        color: #fff;
+        padding: 2px 6px;
+        font-size: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .supervisor-header button {
+        background: none;
+        border: none;
+        color: #fff;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .supervisor-body {
+        padding: 10px;
+        font-size: 16px;
+        color: #000;
+        line-height: 1.3;
+    }
+
+    /* Окна приложений */
+    #window-mail {
+        width: 580px;
+        height: 380px;
+    }
+
+    #window-cargo {
+        width: 480px;
+        height: 320px;
+    }
+
+    #window-terminal {
+        width: 460px;
+        height: 300px;
+        background-color: #000;
+        color: #00ff00;
+    }
+
+    #window-browser {
+        width: 620px;
+        height: 420px;
+    }
+
+    .mail-container {
+        display: flex;
+        height: 100%;
+        border: 2px inset #fff;
+        background-color: #fff;
+    }
+
+    .mail-sidebar {
+        width: 200px;
+        border-right: 2px solid #c0c0c0;
+        overflow-y: auto;
+        background-color: #f0f0f0;
+    }
+
+    .mail-body-pane {
+        flex: 1;
+        padding: 10px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .mail-item {
+        padding: 6px 8px;
+        border-bottom: 1px solid #d0d0d0;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .mail-item:hover {
+        background-color: #e0e0e0;
+    }
+
+    .mail-item.selected {
+        background-color: #000080;
+        color: #fff;
+    }
+
+    .spoofed-sender-letter {
+        cursor: help;
+    }
+
+    .spoofed-sender-letter:hover,
+    .spoofed-sender-letter:focus {
+        color: #800000;
+        background-color: #fff2a8;
+        outline: 1px dotted #800000;
+    }
+
+    .mail-actions {
+        margin-top: auto;
+        padding-top: 10px;
+        border-top: 1px solid #c0c0c0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: stretch;
+    }
+
+    .mail-actions select, .mail-actions button {
+        font-family: 'VT323', monospace;
+        font-size: 16px;
+        padding: 2px 6px;
+    }
+
+    .decision-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .decision-buttons,
+    .reject-reason-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .decision-button {
+        width: 100%;
+        min-height: 30px;
+        padding: 4px 6px;
+        font-family: 'VT323', monospace;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .reject-reason-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 6px;
+        border: 1px solid #808080;
+        background: #e0e0e0;
+    }
+
+    .reject-reason-menu[hidden] {
+        display: none;
+    }
+
+    .reject-reason-menu select {
+        width: 100%;
+        min-height: 28px;
+        font-family: 'VT323', monospace;
+        font-size: 16px;
+    }
+
+    .cargo-card {
+        background-color: #fff;
+        border: 2px inset #fff;
+        padding: 12px;
+        font-size: 18px;
+        color: #000;
+        line-height: 1.4;
+    }
+
+    .terminal-body {
+        background-color: #000;
+        color: #00ff00;
+        font-family: monospace;
+        padding: 8px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .day20-incident-status {
+        flex: 0 0 auto;
+        margin-bottom: 6px;
+        padding: 5px 6px;
+        border-bottom: 1px solid #808000;
+        color: #ffff80;
+        font-family: monospace;
+        font-size: 11px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    .day20-incident-status.is-urgent {
+        border-color: #800000;
+        color: #ff8080;
+    }
+
+    .terminal-output {
+        flex: 1;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        font-size: 14px;
+    }
+
+    .terminal-input-line {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .terminal-input-line input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: #00ff00;
+        font-family: monospace;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .browser-toolbar {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 6px;
+    }
+
+    .browser-toolbar input {
+        flex: 1;
+        font-family: 'VT323', monospace;
+        font-size: 16px;
+        padding: 2px 6px;
+    }
+
+    .browser-viewport {
+        width: 100%;
+        height: calc(100% - 32px);
+        border: 2px inset #fff;
+        background-color: #fff;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes popUp {
+        from { transform: translateY(20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+        /* Экран концовки */
+    .ending-screen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #000080; /* Классический синий экран */
+        color: #ffffff;
+        z-index: 1000005;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 40px;
+        text-align: center;
+    }
+
+    .ending-screen.active {
+        display: flex;
+    }
+
+    .ending-box {
+        max-width: 550px;
+        border: 2px solid #ffffff;
+        padding: 25px;
+        background-color: #000080;
+    }
+
+    .ending-title {
+        background-color: #c0c0c0;
+        color: #000080;
+        font-weight: bold;
+        padding: 4px 12px;
+        display: inline-block;
+        margin-bottom: 16px;
+        font-size: 22px;
+    }
+
+    .ending-desc {
+        font-size: 20px;
+        line-height: 1.5;
+        margin-bottom: 24px;
+    }
+
+    .ending-btn {
+        padding: 6px 18px;
+        font-family: 'VT323', monospace;
+        font-size: 20px;
+        background-color: #c0c0c0;
+        border-top: 2px solid #fff;
+        border-left: 2px solid #fff;
+        border-right: 2px solid #000;
+        border-bottom: 2px solid #000;
+        cursor: pointer;
+    }
+
+    .bsod-screen {
+        position: absolute;
+        inset: 0;
+        z-index: 100000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: auto;
+        padding: clamp(18px, 5vw, 64px);
+        color: #fff;
+        background: #000080;
+        font-family: 'VT323', monospace;
+        text-shadow: 1px 1px 0 #00004c;
+    }
+
+    .bsod-content {
+        width: min(100%, 900px);
+        padding: clamp(16px, 3vw, 36px);
+        border: 2px solid rgba(255, 255, 255, 0.75);
+        background: linear-gradient(160deg, #000080, #00006b);
+        box-shadow: 8px 8px 0 rgba(0, 0, 35, 0.55);
+        animation: bsod-appear 0.45s steps(4, end) both;
+    }
+
+    .bsod-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: clamp(18px, 3vw, 32px);
+        padding: 4px 10px;
+        color: #000080;
+        background: #c0c0c0;
+        font-size: clamp(16px, 2.2vw, 24px);
+        text-shadow: none;
+    }
+
+    .bsod-content h1 {
+        margin-bottom: 12px;
+        font-size: clamp(28px, 5vw, 50px);
+        font-weight: normal;
+        line-height: 1;
+    }
+
+    .bsod-message,
+    .bsod-help {
+        max-width: 760px;
+        font-size: clamp(18px, 2.6vw, 28px);
+        line-height: 1.15;
+    }
+
+    .bsod-details {
+        display: grid;
+        gap: 5px;
+        margin: clamp(18px, 3vw, 30px) 0;
+        padding: 12px;
+        border: 1px dashed rgba(255, 255, 255, 0.72);
+        background: rgba(0, 0, 45, 0.42);
+        font-size: clamp(15px, 2vw, 22px);
+        overflow-wrap: anywhere;
+    }
+
+    .bsod-help {
+        margin-bottom: clamp(18px, 3vw, 30px);
+    }
+
+    .bsod-progress-label {
+        margin-bottom: 5px;
+        font-size: clamp(15px, 1.8vw, 20px);
+    }
+
+    .bsod-progress {
+        height: 12px;
+        padding: 2px;
+        border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .bsod-progress span {
+        display: block;
+        width: 0;
+        height: 100%;
+        background: #fff;
+        animation: bsod-progress 5s linear forwards;
+    }
+
+    @keyframes bsod-appear {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes bsod-progress {
+        to { width: 100%; }
+    }
