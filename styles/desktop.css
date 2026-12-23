@@ -7,9 +7,14 @@
         box-sizing: border-box;
     }
 
+    html,
     body {
-        width: 100vw;
-        height: 100vh;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    body {
         background-color: #000;
         display: flex;
         justify-content: center;
@@ -20,11 +25,13 @@
 
     .screen-container {
         position: relative;
-        width: 90vw;
-        max-width: 1200px;
-        max-height: 90vh;
-        aspect-ratio: 4 / 3;
-        box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        aspect-ratio: auto;
+        overflow: hidden;
     }
 
     .desktop {
@@ -1065,4 +1072,433 @@
 
     @keyframes bsod-progress {
         to { width: 100%; }
+    }
+
+    @media (max-width: 700px) {
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            min-width: 320px;
+            min-height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
+        body {
+            position: fixed;
+            inset: 0;
+            display: block;
+            touch-action: manipulation;
+        }
+
+        .screen-container {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            max-width: none;
+            max-height: none;
+            aspect-ratio: auto;
+            overflow: hidden;
+            box-shadow: none;
+        }
+
+        body.crt-curved-mode .screen-container {
+            border-radius: 18px / 14px;
+            box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.6);
+        }
+
+        .desktop {
+            width: 100%;
+            height: 100%;
+            min-width: 0;
+            min-height: 0;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        .desktop-icons {
+            top: max(8px, env(safe-area-inset-top));
+            left: 6px;
+            right: 6px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+            justify-items: center;
+            align-content: start;
+            gap: 2px;
+            max-height: 25%;
+            overflow: auto;
+            overscroll-behavior: contain;
+        }
+
+        .icon {
+            width: 100%;
+            max-width: 82px;
+            min-height: 68px;
+            padding: 4px 2px;
+            touch-action: manipulation;
+        }
+
+        .icon-img {
+            width: 34px !important;
+            height: 34px !important;
+            margin-bottom: 4px;
+        }
+
+        .icon-label {
+            max-width: 100%;
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .window,
+        #window-mail,
+        #window-cargo,
+        #window-terminal,
+        #window-browser,
+        #window-cheat {
+            top: var(--mobile-window-top, 6px) !important;
+            left: var(--mobile-window-left, 6px) !important;
+            width: calc(100% - 12px) !important;
+            max-width: none !important;
+            height: calc(100% - 62px - env(safe-area-inset-bottom)) !important;
+            max-height: none !important;
+            min-width: 0;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .window.maximized {
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: calc(100% - 62px - env(safe-area-inset-bottom)) !important;
+        }
+
+        .window-header {
+            min-height: 44px;
+            gap: 4px;
+            padding: 3px 4px 3px 8px;
+            touch-action: none;
+        }
+
+        .window-title {
+            font-size: 18px;
+        }
+
+        .window-controls {
+            gap: 3px;
+            margin-left: 2px;
+        }
+
+        .window-control,
+        .window-close {
+            width: 40px;
+            min-width: 40px;
+            height: 38px;
+            min-height: 38px;
+            font-size: 18px;
+            line-height: 32px;
+            touch-action: manipulation;
+        }
+
+        .window-body {
+            min-width: 0;
+            min-height: 0;
+            max-width: 100%;
+            padding: 8px;
+            overflow: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #window-mail > .window-body.mail-layout {
+            height: calc(100% - 44px) !important;
+            flex-direction: column !important;
+            gap: 4px !important;
+            padding: 5px !important;
+        }
+
+        #window-mail .mail-list {
+            flex: 0 0 30%;
+            width: 100% !important;
+            min-height: 72px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #window-mail .mail-view {
+            flex: 1 1 0;
+            width: 100%;
+            min-width: 0;
+            min-height: 0;
+            padding: 6px !important;
+            overflow: hidden;
+        }
+
+        #mail-content {
+            min-height: 0;
+            overflow: auto !important;
+            overflow-wrap: anywhere;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #window-cargo .window-body,
+        #window-browser .window-body {
+            overflow: auto;
+        }
+
+        #window-browser iframe {
+            min-width: 0;
+        }
+
+        input,
+        select,
+        textarea,
+        button {
+            max-width: 100%;
+            font-size: 16px;
+        }
+
+        button,
+        select,
+        input[type="checkbox"] {
+            touch-action: manipulation;
+        }
+
+        button:not(.window-control):not(.window-close) {
+            min-height: 40px;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        select {
+            min-height: 40px;
+        }
+
+        .taskbar {
+            height: calc(56px + env(safe-area-inset-bottom));
+            padding: 4px 6px max(4px, env(safe-area-inset-bottom));
+            gap: 4px;
+        }
+
+        .start-button {
+            height: 44px;
+            min-height: 44px;
+            padding: 0 8px;
+            gap: 4px;
+            font-size: 18px;
+        }
+
+        .start-logo {
+            width: 20px;
+            height: 20px;
+            flex: 0 0 20px;
+        }
+
+        .taskbar-divider {
+            height: 34px;
+            margin: 0 2px;
+        }
+
+        .open-tasks {
+            height: 44px;
+            min-width: 0;
+            gap: 3px;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .task-button {
+            flex: 0 0 76px;
+            min-width: 76px;
+            max-width: 110px;
+            height: 42px;
+            padding: 2px 4px;
+            font-size: 14px;
+        }
+
+        .system-tray {
+            flex: 0 0 auto;
+            height: 40px;
+            padding: 0 5px;
+            font-size: 14px;
+        }
+
+        .start-menu {
+            bottom: calc(54px + env(safe-area-inset-bottom));
+            width: min(250px, calc(100vw - 12px));
+            max-height: min(70vh, 560px);
+            overflow: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .start-menu-items {
+            min-width: 0;
+        }
+
+        .start-item {
+            min-height: 44px;
+            gap: 8px;
+            padding: 7px 6px;
+            font-size: 17px;
+        }
+
+        .lock-box {
+            width: calc(100% - 32px);
+            max-width: 360px;
+            padding: 18px 14px;
+        }
+
+        .lock-form {
+            width: 100%;
+            gap: 8px;
+        }
+
+        .lock-form input {
+            min-width: 0;
+            min-height: 44px;
+            font-size: 16px;
+        }
+
+        .lock-form button {
+            min-height: 44px;
+        }
+
+        .supervisor-msg {
+            width: calc(100% - 24px);
+            max-width: 420px;
+            max-height: 42%;
+            overflow: auto;
+            overscroll-behavior: contain;
+        }
+
+        .ending-screen,
+        .bsod-screen {
+            position: absolute;
+            inset: 0;
+            overflow: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .ending-box {
+            width: calc(100% - 28px);
+            max-width: 560px;
+            padding: 18px 14px;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .desktop-icons {
+            grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+            gap: 0;
+        }
+
+        .icon {
+            min-height: 62px;
+        }
+
+        .icon-label {
+            font-size: 14px;
+        }
+
+        .start-button {
+            padding: 0 5px;
+            font-size: 16px;
+        }
+
+        .taskbar-divider {
+            display: none;
+        }
+
+        .task-button {
+            flex-basis: 68px;
+            min-width: 68px;
+        }
+
+        #window-mail .mail-actions {
+            padding-top: 4px !important;
+            margin-top: 3px !important;
+        }
+
+        #window-mail .decision-buttons,
+        #window-mail .reject-reason-actions {
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+        }
+
+        #window-mail .decision-button {
+            padding: 3px;
+            font-size: 15px;
+        }
+    }
+
+    @media (max-width: 700px) and (orientation: landscape) {
+        .desktop-icons {
+            top: 6px;
+            left: 4px;
+            right: auto;
+            width: 70px;
+            max-height: calc(100% - 56px);
+            grid-template-columns: 1fr;
+            overflow-y: auto;
+        }
+
+        .icon {
+            min-height: 58px;
+        }
+
+        .window,
+        #window-mail,
+        #window-cargo,
+        #window-terminal,
+        #window-browser,
+        #window-cheat {
+            left: var(--mobile-window-left, 78px) !important;
+            width: calc(100% - 84px) !important;
+            height: calc(100% - 56px - env(safe-area-inset-bottom)) !important;
+        }
+
+        .window.maximized {
+            left: 70px !important;
+            width: calc(100% - 70px) !important;
+            height: calc(100% - 56px - env(safe-area-inset-bottom)) !important;
+        }
+
+        .taskbar {
+            height: calc(48px + env(safe-area-inset-bottom));
+        }
+
+        .start-button,
+        .open-tasks {
+            height: 38px;
+        }
+
+        .start-button {
+            min-height: 38px;
+        }
+
+        .task-button {
+            height: 36px;
+        }
+
+        #window-mail > .window-body.mail-layout {
+            flex-direction: row !important;
+        }
+
+        #window-mail .mail-list {
+            flex: 0 0 34%;
+            width: 34% !important;
+            height: 100%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .crt_overlay::before {
+            animation: none;
+        }
     }

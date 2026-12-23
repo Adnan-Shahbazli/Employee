@@ -1328,19 +1328,47 @@ document.addEventListener('DOMContentLoaded', () => {
         target.dispatchEvent(routedEvent);
     }, true);
 
-    document.addEventListener('click', (event) => {
-        if (!userSettings.curvedGlass || routedCrtEvents.has(event) || event.detail === 0) return;
+    function routeCrtPointerEvent(event, eventType) {
+        if (!userSettings.curvedGlass || routedCrtEvents.has(event) || event.detail === 0) return false;
         const bounds = screenTarget.getBoundingClientRect();
         if (event.clientX < bounds.left || event.clientX > bounds.right ||
-            event.clientY < bounds.top || event.clientY > bounds.bottom) return;
+            event.clientY < bounds.top || event.clientY > bounds.bottom) return false;
 
         const point = getCrtDomPoint(event.clientX, event.clientY);
         const target = document.elementFromPoint(point.x, point.y);
-        if (!target || getInteractiveTarget(target) === getInteractiveTarget(event.target)) return;
+        if (!target || getInteractiveTarget(target) === getInteractiveTarget(event.target)) return false;
 
         event.preventDefault();
         event.stopImmediatePropagation();
-        target.click();
+        const pointerEvent = eventType.startsWith('pointer') && window.PointerEvent;
+        const EventConstructor = pointerEvent ? PointerEvent : MouseEvent;
+        const routedEvent = new EventConstructor(eventType, {
+            bubbles: true,
+            cancelable: true,
+            view: window,
+            clientX: point.x,
+            clientY: point.y,
+            screenX: event.screenX,
+            screenY: event.screenY,
+            button: event.button,
+            buttons: event.buttons,
+            ctrlKey: event.ctrlKey,
+            shiftKey: event.shiftKey,
+            altKey: event.altKey,
+            metaKey: event.metaKey,
+            pointerId: event.pointerId,
+            pointerType: event.pointerType,
+            isPrimary: event.isPrimary,
+            pressure: event.pressure
+        });
+        routedCrtEvents.add(routedEvent);
+        target.dispatchEvent(routedEvent);
+        return true;
+    }
+
+    document.addEventListener('click', (event) => {
+        if (!userSettings.curvedGlass || routedCrtEvents.has(event) || event.detail === 0) return;
+        routeCrtPointerEvent(event, 'click');
     }, true);
 
     // Сбалансированная оптическая линза кинескопа
@@ -4078,10 +4106,15 @@ document.addEventListener('DOMContentLoaded', () => {
     function makeWindowDraggable(elmnt) {
         const header = elmnt.querySelector('.window-header');
         let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+        let touchDrag = null;
 
         if (header) {
             header.style.cursor = 'move';
             header.onmousedown = dragMouseDown;
+            header.addEventListener('pointerdown', startTouchDrag);
+            header.addEventListener('pointermove', moveTouchDrag);
+            header.addEventListener('pointerup', stopTouchDrag);
+            header.addEventListener('pointercancel', stopTouchDrag);
         }
 
         function dragMouseDown(e) {
@@ -4107,6 +4140,52 @@ document.addEventListener('DOMContentLoaded', () => {
         function closeDragElement() {
             document.onmouseup = null;
             document.onmousemove = null;
+        }
+
+        function startTouchDrag(event) {
+            if (event.pointerType !== 'touch' || !event.isPrimary ||
+                event.target.closest('.window-controls') ||
+                event.target.closest('.window-close') ||
+                elmnt.classList.contains('maximized')) return;
+
+            const desktopBounds = desktop.getBoundingClientRect();
+            const point = userSettings.curvedGlass
+                ? getCrtDomPoint(event.clientX, event.clientY)
+                : { x: event.clientX, y: event.clientY };
+            event.preventDefault();
+            touchDrag = {
+                pointerId: event.pointerId,
+                x: point.x - desktopBounds.left,
+                y: point.y - desktopBounds.top,
+                left: elmnt.offsetLeft,
+                top: elmnt.offsetTop
+            };
+            if (header.setPointerCapture) header.setPointerCapture(event.pointerId);
+            focusWindow(elmnt);
+        }
+
+        function moveTouchDrag(event) {
+            if (!touchDrag || event.pointerId !== touchDrag.pointerId) return;
+            event.preventDefault();
+
+            const desktopBounds = desktop.getBoundingClientRect();
+            const point = userSettings.curvedGlass
+                ? getCrtDomPoint(event.clientX, event.clientY)
+                : { x: event.clientX, y: event.clientY };
+            const maxLeft = Math.max(0, desktopBounds.width - elmnt.offsetWidth);
+            const maxTop = Math.max(0, desktopBounds.height - elmnt.offsetHeight);
+            const left = touchDrag.left + point.x - desktopBounds.left - touchDrag.x;
+            const top = touchDrag.top + point.y - desktopBounds.top - touchDrag.y;
+            elmnt.style.setProperty('--mobile-window-left', `${Math.max(0, Math.min(maxLeft, left))}px`);
+            elmnt.style.setProperty('--mobile-window-top', `${Math.max(0, Math.min(maxTop, top))}px`);
+        }
+
+        function stopTouchDrag(event) {
+            if (!touchDrag || event.pointerId !== touchDrag.pointerId) return;
+            if (header.releasePointerCapture && header.hasPointerCapture(event.pointerId)) {
+                header.releasePointerCapture(event.pointerId);
+            }
+            touchDrag = null;
         }
     }
 
